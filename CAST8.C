@@ -383,6 +383,7 @@ void drawvlines(int x,int lenght1,int lenght2,int col,int playerh,char side){
 int y;
 int y1=lenght2<<6;
 int colory=0;
+char coldif=0;
 int y2=0;
 int y3=0;
 int y4=1;
@@ -393,12 +394,12 @@ int y4=1;
 
 //y3+=2;
 y3+=1030;
-if (y3>lenght2){y4+=32 ; y1+=1; y3=y3+((y-y1>>6)-lenght2<<6);col+=12;}
+if (y3>lenght2){y4+=32 ; y1+=1; y3=y3+((y-y1>>16)-(lenght2-lenght1)<<6);col+=32;}
 
-colory=col^y4+100;
-if (side==1){colory=col&y4+1;   }
+colory=col;
+if (side==1){ coldif=30; }
 if (x>0&&x<320&&y>-100&&y<100){
-kputpixel(buffer,x,y+playerh+100,240+(colory&0x003a));
+kputpixel(buffer,x,y+playerh+100,coldif+(colory&0x0128));
 }
 
 }
@@ -561,7 +562,7 @@ hit=1;
 if (vertlenght<20){vertlenght=20;}
 vertlenght2=((320*costab2[i])/(vertlenght>>2));
 
-col=(x1+y1);
+col=(x1*8+y1*8);
 
 //vertlenght2=vertlenght2+(corraydirx-corraydiry)/64;
 vertline1=-(vertlenght2);
