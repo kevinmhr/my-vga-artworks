@@ -381,25 +381,20 @@ kputpixel(buffer,x,y,col);
 
 void drawvlines(int x,int lenght1,int lenght2,int col,int playerh,char side){
 int y;
-int y1=lenght2<<6;
-int colory=0;
+int y1=0;
+int color=0;
 char coldif=0;
-int y2=0;
-int y3=0;
-int y4=1;
 
 
-//for (y=sec*lenght1/10;y<lenght2;y++){
- for (y=lenght1;y<lenght2;y++){
+for (y=lenght1;y<lenght2;y++){
 
-//y3+=2;
-y3+=1030;
-if (y3>lenght2){y4+=32 ; y1+=1; y3=y3+((y-y1>>16)-(lenght2-lenght1)<<6);col+=32;}
+y1+=1030;
+if (y1>1){ y1=y1-((lenght2-lenght1)<<6);col+=32;}
 
-colory=col;
+color=col;
 if (side==1){ coldif=30; }
 if (x>0&&x<320&&y>-100&&y<100){
-kputpixel(buffer,x,y+playerh+100,coldif+(colory&0x0128));
+kputpixel(buffer,x,y+playerh+100,coldif+(color&0x012f));
 }
 
 }
