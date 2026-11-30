@@ -34,6 +34,7 @@ int raydir;
 double raydirf;
 
 char *buffer;
+
 char runcycle=0;
 char stk=1;
 int sintab[2502];
@@ -192,7 +193,7 @@ kputpixel(buffer,i,j,col);    }
 int kgetpixelpage(char *buffer,int x,int y){
 int col;
 
-col=buffer[x+(y*320)];
+col=buffer[x+((y<<8)+(y<<6))];
 
 return col;
 
@@ -291,6 +292,7 @@ void makemap(){
 double ang,ang2;
 int x,y,i;
 x=0;y=0;
+
 for (i=0;i<1600;i++){
 map[i]=0;
 }
@@ -395,8 +397,9 @@ color=(y1>>8)&col;
 
 if (side==1){ coldif=30; }
 if (x>0&&x<320&&y>0&&y<200){
-kputpixel(buffer,x,(y)+playerh,coldif+(color&0x012f));
 
+//kputpixel(buffer,x,(y)+playerh,coldif+(color&0x0012f));
+buffer[x+(y<<8)+(y<<6)]=coldif+(color&0x0012f);
 }
 
 }
@@ -531,7 +534,9 @@ hit=0;
 side=0;
 
 while (hit!=1){
-kputpixel(buffer,(x1>>3)+10,(y1>>3)+10,1);
+//kputpixel(buffer,(x1>>3)+10,(y1>>3)+10,1);
+buffer[(x1>>3)+10+((y1>>3)<<8)+((y1>>3)<<6)]=1;
+
 if (x1<0|x1>800|y1<0|y1>800){hit=1;}
 
 if (playerx>x1){
@@ -623,6 +628,7 @@ void main()
   int i,x,y;
   char coldist=8;
   buffer=(char*)malloc(64000U);
+
 malloc(1000U);
 r=0;
 ang=0;
