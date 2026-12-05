@@ -43,7 +43,7 @@ int costab[2502];
 int horzl[320];
 int deltasintab[2502];
 int deltacostab[2502];
-
+int plane[320];
 int costab2[1025];
 int wave=0;
 char map[400*4];
@@ -330,23 +330,24 @@ ang=0;
 for (x=0;x<2500;x+=1){
 ang+=0.003;
 
-sintab[x]=(sin(ang))*256;
+sintab[x]=(sin(ang))*128;
 
-costab[x]=(cos(ang))*256;
+costab[x]=(cos(ang))*128;
 
 }
-
-
+for (ang=0;ang<320;ang+=1){
+plane[ang]=ang;
+}
 ang=0;
 for (x=0;x<2500;x+=1){
 ang+=0.003;
 if(sin(ang)!=0){
-deltasintab[x]=128/sin(ang)/1.6;
+deltasintab[x]=182/sin(ang);
 
  }
 
 if(cos(ang)!=0){
-deltacostab[x]=128/cos(ang)/1.6;
+deltacostab[x]=182/cos(ang);
 
 }
 
@@ -500,12 +501,12 @@ int y1=playery;
 int x1=playerx;
 
 
-raydirx=sintab[raydir+i];
-raydiry=costab[raydir+i];
+raydirx=sintab[(raydir+plane[i])];
+raydiry=costab[(raydir+plane[i])];
 
 if (raydirx>0){
 
-deltarayx=deltasintab[raydir+i];
+deltarayx=deltasintab[(raydir+plane[i])];
 vertlenghtx=(x1+1-playerx)*deltarayx;
 
 xstep=1;
@@ -517,14 +518,14 @@ xstep=1;
 if (raydirx<0){
 xstep=-1;
 
-deltarayx=-deltasintab[raydir+i];
+deltarayx=-deltasintab[(raydir+plane[i])];
 vertlenghtx=(playerx-x1)*deltarayx;
 
 }
 if (raydiry>0){
 ystep=1;
 
-deltarayy=deltacostab[raydir+i];
+deltarayy=deltacostab[(raydir+plane[i])];
 vertlenghty=(y1+1-playery)*deltarayy;
 
 
@@ -532,7 +533,7 @@ vertlenghty=(y1+1-playery)*deltarayy;
 if (raydiry<0){
 ystep=-1;
 
-deltarayy=-deltacostab[raydir+i];
+deltarayy=-deltacostab[(raydir+plane[i])];
 vertlenghty=(playery-y1)*deltarayy;
 
 }
@@ -553,6 +554,7 @@ if (vertlenghtx>vertlenghty){
 vertlenght=vertlenghty;
 
 vertlenghty+=deltarayy;
+
 y1+=ystep;
 if (y1<0|y1>400){hit=1;}
 
@@ -562,6 +564,7 @@ side=1;
 
 }
 else {
+
 side=0;
 vertlenght=vertlenghtx;
 
@@ -573,12 +576,12 @@ if (x1<0|x1>400){hit=1;}
 }
 
 
-if (map[((x1)>>3)+(((y1)>>3)*21)]==1){
+if (map[((x1)>>2)+(((y1)>>2)*21)]==1){
 hit=1;
 
 if (vertlenght>20){
 
-vertlenght2=((200*costab2[i])/(vertlenght>>3));}
+vertlenght2=((100*costab2[plane[i]])/(vertlenght>>4));}
 
 col=(x1+y1)<<2;
 
@@ -661,8 +664,8 @@ gh:
 r=100;
 
 color=0;
-playerx=110;
-playery=110;
+playerx=50;
+playery=50;
 
 makemap();
 	  for (k=0;k<320;k+=1){
@@ -690,36 +693,37 @@ colidy1=1;
 
  //   playermovx=(sintab[raydir+160]/64);
  //    playermovy=(costab[raydir+160]/64);
-     playermovx=sin((raydir+160)*0.003);
-     playermovy=cos((raydir+160)*0.003);
-     coldist=8;
+     playermovx=sin((raydir+160)*0.003)/2;
+     playermovy=cos((raydir+160)*0.003)/2
+     ;
+     coldist=5;
 
 colidx0=1;
 colidx1=1;
 
-			      for (y=-5;y<5;y++){
-			 if (map[((int)((int)(playerx+coldist)>>3))+(int)((int)(playery+y)>>3)*21]!=0){ colidx0=0;
+			      for (y=-3;y<3;y++){
+			 if (map[(((int)(playerx+coldist)>>2))+(int)((int)(playery+y)>>2)*21]!=0){ colidx0=0;
 			 if (playermovx<0){ colidx0=1; colidx1=0;     }}
 
-			 if (map[((int)((int)(playerx-coldist)>>3))+(int)((int)(playery+y)>>3)*21]!=0){ colidx1=0;
+			 if (map[(((int)(playerx-coldist)>>2))+(int)((int)(playery+y)>>2)*21]!=0){ colidx1=0;
 			 if (playermovx<0){ colidx0=0; colidx1=1;     }}
 						}
 colidy0=1;
 colidy1=1;
 
-						      for (x=-5;x<5;x++){
+						      for (x=-3;x<3;x++){
 
-			 if (map[(int)((int)(playerx+x)>>3)+(int)(((int)((int)playery+coldist)>>3))*21]!=0){ colidy0=0;
+			 if (map[((int)(playerx+x)>>2)+((int)(playery+coldist)>>2)*21]!=0){ colidy0=0;
 			 if (playermovy<0){ colidy0=1; colidy1=0;     }
 
 
 			     }
-			 if (map[(int)((int)(playerx+x)>>3)+(int)(((int)(playery-coldist)>>3))*21]!=0){ colidy1=0;
+			 if (map[((int)(playerx+x)>>2)+((int)(playery-coldist)>>2)*21]!=0){ colidy1=0;
 			 if (playermovy<0){ colidy0=0; colidy1=1;     }
 
 			 ;     }
 
-                           }
+			   }
      if(KeyTable[K_LEFTARROW]){  raydir-=7;
 
     }
