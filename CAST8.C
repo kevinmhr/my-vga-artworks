@@ -1,5 +1,6 @@
 
 
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <dos.h>
@@ -299,14 +300,19 @@ map[i]=0;
 for (i=0;i<1600;i++){
 
 x++; if(x>20){x=0;y++;}
-if (x==0&&y!=11){map[i]=1;}
-if (x==20&&y!=10){map[i]=1;}
+if (x==0){map[i]=1;}
+if (x==0&y==10){map[i]=0;}
+if (x==0&y==9){map[i]=0;}
+
 if (y==1){map[i]=1;}
-if (y==18 ){map[i]=1;}
+if (y==18){map[i]=1;}
 if (x==5&&y==8){map[i]=1;}
 if (x==6&&y==9){map[i]=1;}
 if (x==5&&y==9){map[i]=1;}
 if (x==5&&y==10){map[i]=1;}
+if (x==20&&y==10){map[i]=0;}
+if (x==21&&y==10){map[i]=0;}
+
 //maph[i]=rand();
 
 }
@@ -335,12 +341,12 @@ ang=0;
 for (x=0;x<2500;x+=1){
 ang+=0.003;
 if(sin(ang)!=0){
-deltasintab[x]=64/sin(ang);
+deltasintab[x]=128/sin(ang)/1.6;
 
  }
 
 if(cos(ang)!=0){
-deltacostab[x]=64/cos(ang);
+deltacostab[x]=128/cos(ang)/1.6;
 
 }
 
@@ -384,16 +390,16 @@ kputpixel(buffer,x,y,col);
 
 void drawvlines(int x,int lenght1,int lenght2,int col,int playerh,char side){
 int y;
-int y1=0;
+long y1=0;
 int color=0;
 char coldif=0;
-int bits=(256<<7)/(lenght2-lenght1);
+long bits=((256<<7)/(lenght2-lenght1));
 for (y=(lenght1+100);y<(lenght2+100);y+=1){
 //y1+=1030;
-y1+=bits;
 //if (col2>lenght2/2){col2=0;}
 
-color=(y1>>8)&col;
+color=(y1>>7)&col*10;
+y1+=bits;
 
 if (side==1){ coldif=30; }
 if (x>0&&x<320&&y>0&&y<200){
@@ -480,7 +486,7 @@ int side;
 
 for (i=1;i<320;i+=1) {
 char hit=0;
-char draw=1;
+
 int deltax;
 int deltay;
 int xstep;
@@ -497,7 +503,6 @@ int x1=playerx;
 raydirx=sintab[raydir+i];
 raydiry=costab[raydir+i];
 
-
 if (raydirx>0){
 
 deltarayx=deltasintab[raydir+i];
@@ -507,6 +512,8 @@ xstep=1;
 
 
 }
+
+
 if (raydirx<0){
 xstep=-1;
 
@@ -534,35 +541,22 @@ hit=0;
 side=0;
 
 while (hit!=1){
+
 //kputpixel(buffer,(x1>>3)+10,(y1>>3)+10,1);
 buffer[(x1>>3)+10+((y1>>3)<<8)+((y1>>3)<<6)]=1;
 
-if (x1<0|x1>800|y1<0|y1>800){hit=1;}
 
-if (playerx>x1){
-if ((playerx-x1)>320){hit=1;}
-}
-else {
-if ((x1-playerx)>320){hit=1;}
-
-
-}
-if (playery>y1){
-if ((playery-y1)>320){hit=1;}
-
-}
-else {
-if ((y1-playery)>320){hit=1;}
-
-
-}
 
 if (vertlenghtx>vertlenghty){
-draw=1;
+
+
 vertlenght=vertlenghty;
 
 vertlenghty+=deltarayy;
 y1+=ystep;
+if (y1<0|y1>400){hit=1;}
+
+
 side=1;
 
 
@@ -573,6 +567,7 @@ vertlenght=vertlenghtx;
 
 vertlenghtx+=deltarayx;
 x1+=xstep;
+if (x1<0|x1>400){hit=1;}
 
 
 }
@@ -581,26 +576,20 @@ x1+=xstep;
 if (map[((x1)>>3)+(((y1)>>3)*21)]==1){
 hit=1;
 
-if (vertlenght<20){vertlenght=20;}
+if (vertlenght>20){
 
-vertlenght2=((320*costab2[i])/(vertlenght>>2));
+vertlenght2=((200*costab2[i])/(vertlenght>>3));}
 
 col=(x1+y1)<<2;
 
 
-//vertlenght2=vertlenght2+(corraydirx-corraydiry)/64;
 vertline1=-(vertlenght2);
 vertline2=(vertlenght2);
 
-if (vertline1<-200){ vertline1=-200;}
-if (vertline2>200){ vertline2=200;}
+//if (vertline1<-200){ vertline1=-200;}
+//if (vertline2>200){ vertline2=200;}
 
-//col=(((y1*4)*21)&0x000f)+((x1*4)&0x0007);
-
-//drawvlines(i-1,vertline1,vertline2,col,maph[((x1)+(((y1)/mapfrac)*21)]/8,playerh,side);
-if (draw){
 drawvlines(i-1,vertline1,vertline2,col,playerh,side);
-	  }
 
 }
 
@@ -708,28 +697,29 @@ colidy1=1;
 colidx0=1;
 colidx1=1;
 
-
-			 if (map[((int)((int)(playerx+coldist)>>3))+(int)((int)playery>>3)*21]!=0){ colidx0=0;
+			      for (y=-5;y<5;y++){
+			 if (map[((int)((int)(playerx+coldist)>>3))+(int)((int)(playery+y)>>3)*21]!=0){ colidx0=0;
 			 if (playermovx<0){ colidx0=1; colidx1=0;     }}
 
-			 if (map[((int)((int)(playerx-coldist)>>3))+(int)((int)playery>>3)*21]!=0){ colidx1=0;
+			 if (map[((int)((int)(playerx-coldist)>>3))+(int)((int)(playery+y)>>3)*21]!=0){ colidx1=0;
 			 if (playermovx<0){ colidx0=0; colidx1=1;     }}
-
+						}
 colidy0=1;
 colidy1=1;
 
+						      for (x=-5;x<5;x++){
 
-			 if (map[(int)((int)playerx>>3)+(int)(((int)((int)playery+coldist)>>3))*21]!=0){ colidy0=0;
+			 if (map[(int)((int)(playerx+x)>>3)+(int)(((int)((int)playery+coldist)>>3))*21]!=0){ colidy0=0;
 			 if (playermovy<0){ colidy0=1; colidy1=0;     }
 
 
 			     }
-			 if (map[(int)((int)playerx>>3)+(int)(((int)(playery-coldist)>>3))*21]!=0){ colidy1=0;
+			 if (map[(int)((int)(playerx+x)>>3)+(int)(((int)(playery-coldist)>>3))*21]!=0){ colidy1=0;
 			 if (playermovy<0){ colidy0=0; colidy1=1;     }
 
 			 ;     }
 
-
+                           }
      if(KeyTable[K_LEFTARROW]){  raydir-=7;
 
     }
