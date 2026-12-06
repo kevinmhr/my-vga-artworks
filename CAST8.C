@@ -330,9 +330,9 @@ ang=0;
 for (x=0;x<2500;x+=1){
 ang+=0.003;
 
-sintab[x]=(sin(ang))*128;
+sintab[x]=(sin(ang))*256;
 
-costab[x]=(cos(ang))*128;
+costab[x]=(cos(ang))*256;
 
 }
 for (ang=0;ang<320;ang+=1){
@@ -341,13 +341,14 @@ plane[ang]=ang;
 ang=0;
 for (x=0;x<2500;x+=1){
 ang+=0.003;
+
 if(sin(ang)!=0){
-deltasintab[x]=182/sin(ang);
+deltasintab[x]=128/sin(ang);
 
  }
 
 if(cos(ang)!=0){
-deltacostab[x]=182/cos(ang);
+deltacostab[x]=128/cos(ang);
 
 }
 
@@ -391,15 +392,15 @@ kputpixel(buffer,x,y,col);
 
 void drawvlines(int x,int lenght1,int lenght2,int col,int playerh,char side){
 int y;
-long y1=0;
+int y1=0;
 int color=0;
 char coldif=0;
-long bits=((256<<7)/(lenght2-lenght1));
+int bits=((256<<7)/(lenght2-lenght1));
 for (y=(lenght1+100);y<(lenght2+100);y+=1){
 //y1+=1030;
 //if (col2>lenght2/2){col2=0;}
 
-color=(y1>>7)&col*10;
+color=(y1>>7)&col<<1;
 y1+=bits;
 
 if (side==1){ coldif=30; }
@@ -497,8 +498,8 @@ int mapfrac=8;
 int vertline1,vertline2;
 
 
-int y1=playery;
-int x1=playerx;
+int y1=(int)playery;
+int x1=(int)playerx;
 
 
 raydirx=sintab[(raydir+plane[i])];
@@ -556,7 +557,8 @@ vertlenght=vertlenghty;
 vertlenghty+=deltarayy;
 
 y1+=ystep;
-if (y1<0|y1>400){hit=1;}
+col=x1;
+//if (y1<0|y1>400){hit=1;}
 
 
 side=1;
@@ -570,20 +572,24 @@ vertlenght=vertlenghtx;
 
 vertlenghtx+=deltarayx;
 x1+=xstep;
-if (x1<0|x1>400){hit=1;}
+col=y1;
+//if (x1<0|x1>400){hit=1;}
 
 
 }
 
 
-if (map[((x1)>>2)+(((y1)>>2)*21)]==1){
+if (map[(((x1>>2)))+(((y1>>2))*21)]==1){
 hit=1;
+//if (side==0){col=((playery*8)+(double)((double)(raydiry)*(vertlenghtx)/((128*128)/4)));}
+//if (side==1){col=((playerx*8)+(double)((double)(raydirx)*(vertlenghty)/((128*128)/4)));}
+
+
 
 if (vertlenght>20){
 
-vertlenght2=((100*costab2[plane[i]])/(vertlenght>>4));}
+vertlenght2=((80*costab2[plane[i]])/(vertlenght>>4));}
 
-col=(x1+y1)<<2;
 
 
 vertline1=-(vertlenght2);
@@ -592,7 +598,7 @@ vertline2=(vertlenght2);
 //if (vertline1<-200){ vertline1=-200;}
 //if (vertline2>200){ vertline2=200;}
 
-drawvlines(i-1,vertline1,vertline2,col,playerh,side);
+drawvlines(i-1,vertline1,vertline2,col<<2,playerh,side);
 
 }
 
@@ -686,7 +692,7 @@ colidx1=1;
 colidy0=1;
 colidy1=1;
 //    raydir+=0.01;
-	 if (raydir>2120 ){raydir=30;}
+ if (raydir>2120 ){raydir=30;}
 	 if (raydir<30){raydir=2120;}
 
 
@@ -694,14 +700,13 @@ colidy1=1;
  //   playermovx=(sintab[raydir+160]/64);
  //    playermovy=(costab[raydir+160]/64);
      playermovx=sin((raydir+160)*0.003)/2;
-     playermovy=cos((raydir+160)*0.003)/2
-     ;
+     playermovy=cos((raydir+160)*0.003)/2;
      coldist=5;
 
 colidx0=1;
 colidx1=1;
 
-			      for (y=-3;y<3;y++){
+			      for (y=-2;y<2;y++){
 			 if (map[(((int)(playerx+coldist)>>2))+(int)((int)(playery+y)>>2)*21]!=0){ colidx0=0;
 			 if (playermovx<0){ colidx0=1; colidx1=0;     }}
 
@@ -711,7 +716,7 @@ colidx1=1;
 colidy0=1;
 colidy1=1;
 
-						      for (x=-3;x<3;x++){
+						      for (x=-2;x<2;x++){
 
 			 if (map[((int)(playerx+x)>>2)+((int)(playery+coldist)>>2)*21]!=0){ colidy0=0;
 			 if (playermovy<0){ colidy0=1; colidy1=0;     }
