@@ -35,6 +35,7 @@ int raydir;
 double raydirf;
 
 char *buffer;
+char *bitmap1;
 
 char runcycle=0;
 char stk=1;
@@ -390,24 +391,23 @@ kputpixel(buffer,x,y,col);
 }
 
 
-void drawvlines(int x,int lenght1,int lenght2,int col,int playerh,char side){
+void drawvlines(int x,int lenght1,int lenght2,int col,int aux,char side){
 int y;
 int y1=0;
 int color=0;
+int coly;
+int colx=col+aux;
 char coldif=0;
-int bits=((256<<7)/(lenght2-lenght1));
+int bits=((180<<8)/(lenght2-lenght1));
 for (y=(lenght1+100);y<(lenght2+100);y+=1){
-//y1+=1030;
-//if (col2>lenght2/2){col2=0;}
 
-color=(y1>>7)&col<<1;
+coly=((y1>>8))-100;
 y1+=bits;
-
+color=bitmap1[((coly)<<6)+((coly)<<8)+colx];
 if (side==1){ coldif=30; }
 if (x>0&&x<320&&y>0&&y<200){
 
-//kputpixel(buffer,x,(y)+playerh,coldif+(color&0x0012f));
-buffer[x+(y<<8)+(y<<6)]=coldif+(color&0x0012f);
+buffer[x+(y<<8)+(y<<6)]=2-coldif+(color&0x0002f);
 }
 
 }
@@ -557,7 +557,6 @@ vertlenght=vertlenghty;
 vertlenghty+=deltarayy;
 
 y1+=ystep;
-col=x1;
 //if (y1<0|y1>400){hit=1;}
 
 
@@ -572,7 +571,6 @@ vertlenght=vertlenghtx;
 
 vertlenghtx+=deltarayx;
 x1+=xstep;
-col=y1;
 //if (x1<0|x1>400){hit=1;}
 
 
@@ -581,8 +579,8 @@ col=y1;
 
 if (map[(((x1>>2)))+(((y1>>2))*21)]==1){
 hit=1;
-//if (side==0){col=((playery*8)+(double)((double)(raydiry)*(vertlenghtx)/((128*128)/4)));}
-//if (side==1){col=((playerx*8)+(double)((double)(raydirx)*(vertlenghty)/((128*128)/4)));}
+if (side==0){col=((playery)+((double)(raydiry)*(vertlenghtx-deltarayx)/((32600))))*30;}
+if (side==1){col=((playerx)+((double)(raydirx)*(vertlenghty-deltarayy)/((32600))))*30;}
 
 
 
@@ -598,7 +596,7 @@ vertline2=(vertlenght2);
 //if (vertline1<-200){ vertline1=-200;}
 //if (vertline2>200){ vertline2=200;}
 
-drawvlines(i-1,vertline1,vertline2,col<<2,playerh,side);
+drawvlines(i-1,vertline1,vertline2,(col<<2),x1,side);
 
 }
 
@@ -625,15 +623,22 @@ void main()
   double k;
   int i,x,y;
   char coldist=8;
-  buffer=(char*)malloc(64000U);
+ bitmap1=(char*)malloc(64000U);
+ buffer=(char*)malloc(64000U);
 
-malloc(1000U);
+//malloc(1000U);
 r=0;
 ang=0;
 
 
 
   set_mode(VGA_256_COLOR_MODE);       /* set the video mode. */
+
+for (y=0;y<200;y++){
+for (x=0;x<320;x++){
+kputpixel(bitmap1,x,y,0);
+
+}}
 
 
 
@@ -677,6 +682,17 @@ makemap();
 	  for (k=0;k<320;k+=1){
 		horzl[k]=(k);
       }
+
+
+for (y=0;y<200;y++){
+for (x=0;x<320;x++){
+//kputpixel(bitmap1,x,y,1);
+color=0;
+color=((int)((sin((x+80)*0.02)*10)+(cos((y+50)*0.01))*10))&101;
+
+bitmap1[x+(y<<6)+(y<<8)]=color;
+
+}}
 
 
 while (stk==2){
